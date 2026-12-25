@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2027 roadmap</title>
+<!-- The page may only load its own files and may not send data anywhere else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#e9edf1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1419" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Roadmap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/* One narrow column for a phone. Order follows what you need after a gap:
+   the next step first, then this week's sessions, then the year and the four outcomes. */
+:root {
+  --bg: #e9edf1;
+  --surface: #ffffff;
+  --ink: #13202c;
+  --muted: #586877;
+  --line: #d3dbe3;
+  --accent: #3a3fd4;
+  --accent-ink: #ffffff;
+  --good: #1c7c54;
+  --warn: #a86400;
+  --cell: #dfe5eb;
+  --part: #a9aef2;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-num: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1419; --surface: #172029; --ink: #e7eef4; --muted: #94a3b0; --line: #2a3642;
+    --accent: #9195ff; --accent-ink: #0e1419; --good: #5fcf9a; --warn: #f0b354;
+    --cell: #232e39; --part: #4a4fa8;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font); font-size: 16px; line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+}
+main {
+  max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px;
+  padding: calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+}
+h1, h2 { margin: 0; text-wrap: balance; }
+h1 { font-size: 28px; font-weight: 800; line-height: 1.08; letter-spacing: -0.02em; }
+h2 { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.pill { font-size: 13px; font-weight: 600; padding: 5px 11px; border-radius: 999px; border: 1.5px solid currentColor; text-align: center; white-space: nowrap; }
+.pill.good { color: var(--good); } .pill.warn { color: var(--warn); } .pill.idle { color: var(--muted); }
+.note { font-size: 14px; color: var(--muted); margin: 0; }
+.card { background: var(--surface); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.card.back { border: 2px solid var(--accent); }
+.card.back .big { font-size: 20px; font-weight: 800; line-height: 1.2; }
+.card.back .step { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+.weekhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.weekhead .title { font-weight: 800; font-size: 20px; line-height: 1.1; }
+.weekhead .dates { font-size: 13px; color: var(--muted); }
+.nav { display: flex; gap: 6px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { opacity: 0.4; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.icon { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: transparent; font-size: 18px; }
+.meter { display: flex; flex-direction: column; gap: 8px; }
+.meter .row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.meter .label { font-weight: 600; }
+.meter .hint { font-size: 12px; color: var(--muted); font-weight: 400; }
+.meter .val { font-size: 15px; color: var(--muted); white-space: nowrap; }
+.meter .val b { color: var(--ink); font-size: 22px; font-weight: 500; }
+.bar { height: 8px; border-radius: 4px; background: var(--cell); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 4px; transition: width 0.2s; }
+.bar i.full { background: var(--good); }
+.steps { display: flex; gap: 8px; }
+.btn { flex: 1; min-height: 48px; border-radius: 12px; border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: 16px; padding: 0 14px; }
+.btn.soft { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+.less { width: 56px; min-height: 48px; border-radius: 12px; border: 1.5px solid var(--line); background: transparent; font-size: 20px; }
+label.field { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 600; color: var(--muted); }
+input[type="text"], input[type="date"], textarea {
+  font: inherit; color: var(--ink); background: var(--bg); border: 1.5px solid transparent; border-radius: 10px;
+  padding: 11px 12px; width: 100%; min-width: 0; min-height: 46px;
+}
+textarea { resize: vertical; min-height: 74px; }
+input:focus, textarea:focus { border-color: var(--accent); outline: none; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--accent); font-weight: 600; text-decoration: underline; }
+a { color: var(--accent); font-weight: 600; }
+.year { display: grid; grid-template-columns: 22px 1fr; gap: 5px 8px; align-items: center; }
+.year .q { font-size: 11px; font-weight: 600; color: var(--muted); }
+.year .cells { display: grid; grid-template-columns: repeat(13, 1fr); gap: 4px; }
+.cell { aspect-ratio: 1; min-width: 0; border-radius: 5px; border: 0; padding: 0; background: var(--cell); }
+.cell.gap { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); }
+.cell.pause { background: repeating-linear-gradient(45deg, var(--cell) 0 3px, transparent 3px 6px); }
+.cell.part { background: var(--part); }
+.cell.hit { background: var(--good); }
+.cell.cur { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+.cell.sel { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; background: var(--cell); }
+.legend i.hit { background: var(--good); } .legend i.part { background: var(--part); }
+.legend i.gap { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); }
+.legend i.pause { background: repeating-linear-gradient(45deg, var(--cell) 0 3px, transparent 3px 6px); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.stat .v { font-size: 22px; font-weight: 500; line-height: 1.1; }
+.stat .l { font-size: 12px; color: var(--muted); }
+.outcome { display: flex; flex-direction: column; gap: 8px; }
+.outcome + .outcome { border-top: 1px solid var(--line); padding-top: 14px; }
+.ohead { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.ohead .name { font-weight: 800; font-size: 17px; }
+.st { min-width: 104px; min-height: 40px; border-radius: 10px; font-size: 13px; font-weight: 600; border: 1.5px solid var(--line); background: transparent; }
+.st.doing { border-color: var(--accent); color: var(--accent); }
+.st.done { border-color: var(--good); background: var(--good); color: var(--surface); }
+.outcome .proof { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.outcome .late { font-size: 13px; color: var(--warn); font-weight: 600; }
+.two { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.rowbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+.rowbtns .btn { flex: 1 1 150px; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div>
+      <h1>Production AI agent engineer</h1>
+      <div class="sub" id="yearline">2027 roadmap</div>
+    </div>
+    <span class="pill idle" id="verdict">Starts 4 Jan</span>
+  </header>
+
+  <p class="note" id="status" role="status" hidden></p>
+
+  <section class="card back" id="welcome" hidden>
+    <div class="big" id="welcomeTitle">Welcome back</div>
+    <p class="note" id="welcomeText"></p>
+    <div class="step" id="welcomeStep"></div>
+    <button class="btn" id="welcomeGo" type="button">Start a 15 minute session</button>
+  </section>
+
+  <section class="card" id="paused" hidden>
+    <div class="weekhead"><div class="title" id="pausedTitle">Paused</div></div>
+    <p class="note">Nothing counts against you while you are away. Your next step is waiting below.</p>
+    <button class="btn" id="resume" type="button">I am back</button>
+  </section>
+
+  <section class="card" aria-labelledby="nexth">
+    <h2 id="nexth">Next smallest step</h2>
+    <label class="field" for="nextStep">Write this at the end of every session, small enough to start in 15 minutes
+      <textarea id="nextStep" maxlength="300" placeholder="For example: write the first three eval cases"></textarea>
+    </label>
+  </section>
+
+  <section class="card" aria-labelledby="weektitle">
+    <div class="weekhead">
+      <div>
+        <div class="title" id="weektitle">This week</div>
+        <div class="dates" id="weekdates"></div>
+      </div>
+      <div class="nav">
+        <button class="icon" id="prev" type="button" aria-label="Previous week">&#8249;</button>
+        <button class="icon" id="next" type="button" aria-label="Next week">&#8250;</button>
+      </div>
+    </div>
+    <p class="note" id="weeknote"></p>
+
+    <div class="meter">
+      <div class="row"><span class="label">Dutch <span class="hint">20 to 30 min</span></span><span class="val"><b class="num" id="dutchVal">0</b> of <span class="num" id="dutchT">5</span></span></div>
+      <div class="bar"><i id="dutchBar"></i></div>
+      <div class="steps">
+        <button class="less" id="dutchLess" type="button" aria-label="Remove one Dutch session">&minus;</button>
+        <button class="btn soft" id="dutchAdd" type="button">Log Dutch session</button>
+      </div>
+    </div>
+
+    <div class="meter">
+      <div class="row"><span class="label">Technical <span class="hint">45 to 60 min</span></span><span class="val"><b class="num" id="techVal">0</b> of <span class="num" id="techT">3</span></span></div>
+      <div class="bar"><i id="techBar"></i></div>
+      <div class="steps">
+        <button class="less" id="techLess" type="button" aria-label="Remove one technical session">&minus;</button>
+        <button class="btn" id="techAdd" type="button">Log technical session</button>
+      </div>
+    </div>
+
+    <div class="meter">
+      <div class="row"><span class="label">Weekend block <span class="hint">about 3 hours</span></span><span class="val"><b class="num" id="deepVal">0</b> of <span class="num" id="deepT">1</span></span></div>
+      <div class="bar"><i id="deepBar"></i></div>
+      <div class="steps">
+        <button class="less" id="deepLess" type="button" aria-label="Remove one weekend block">&minus;</button>
+        <button class="btn soft" id="deepAdd" type="button">Log weekend block</button>
+      </div>
+    </div>
+
+    <label class="field" for="shipped">What moved this week
+      <input type="text" id="shipped" maxlength="300" placeholder="One line at your Sunday review" autocomplete="off">
+    </label>
+  </section>
+
+  <section class="card" aria-labelledby="yearh">
+    <h2 id="yearh">The year, one square per week</h2>
+    <div class="year" id="year"></div>
+    <div class="legend">
+      <span><i class="hit"></i>Week kept</span>
+      <span><i class="part"></i>One session</span>
+      <span><i class="pause"></i>Paused</span>
+      <span><i class="gap"></i>Nothing logged</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="v num" id="sKept">0</div><div class="l">Weeks kept</div></div>
+      <div class="stat"><div class="v num" id="sSessions">0</div><div class="l">Sessions logged</div></div>
+      <div class="stat"><div class="v num" id="sOut">0 / 4</div><div class="l">Outcomes done</div></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="outh">
+    <h2 id="outh">One outcome per quarter</h2>
+    <div id="outcomes"></div>
+  </section>
+
+  <section class="card" aria-labelledby="pauseh" id="pauseCard">
+    <h2 id="pauseh">Travel or a busy stretch coming</h2>
+    <p class="note">Pause the plan with a return date. Paused weeks are not counted.</p>
+    <label class="field" for="pauseUntil">Back on
+      <input type="date" id="pauseUntil">
+    </label>
+    <button class="btn soft" id="pauseBtn" type="button">Pause until that date</button>
+  </section>
+
+  <section class="card" aria-labelledby="datah">
+    <h2 id="datah">Your data</h2>
+    <p class="note" id="backupNote">Everything is stored on this device only. Save a backup now and then.</p>
+    <div class="rowbtns">
+      <button class="btn soft" id="backup" type="button">Save a backup file</button>
+      <button class="btn soft" id="copySum" type="button">Copy progress summary</button>
+    </div>
+    <label class="field" for="restore">Restore from a backup file
+      <input type="file" id="restore" accept="application/json,.json">
+    </label>
+    <p class="note"><a href="roadmap-reminders.ics">Add the weekly and monthly review to your calendar</a></p>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'roadmap2027.v1';
+  var START = '2027-01-04';   // Monday of week 1
+  var WEEKS = 52;
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var TYPES = ['dutch', 'tech', 'deep'];
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parse(s) { var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function addDays(d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+  function monday(d) { return addDays(d, -((d.getDay() + 6) % 7)); }
+  function dayDiff(a, b) { return Math.round((Date.UTC(a.getFullYear(), a.getMonth(), a.getDate()) - Date.UTC(b.getFullYear(), b.getMonth(), b.getDate())) / 86400000); }
+  function short(d) { return d.getDate() + ' ' + MONTHS[d.getMonth()]; }
+  function num(v) { v = +v; return isFinite(v) && v > 0 ? v : 0; }
+
+  var today = new Date();
+  var todayIso = iso(today);
+  var thisWeek = iso(monday(today));
+  var startDate = parse(START);
+
+  function defaults() {
+    return {
+      v: 1,
+      weeks: {},
+      plan: { nextStep: 'Create an empty Python repository and write down which agent you will evaluate', lastSessionAt: null, pauses: [] },
+      settings: { dutch: 5, tech: 3, deep: 1, floor: 2 },
+      lastBackup: null,
+      outcomes: [
+        { id: 'q1', q: 1, title: 'An eval set and a regression run for one agent, written in Python', proof: 'One command runs the cases and prints a score, and you can compare two versions', due: '2027-03-31', status: 'todo', doneOn: null, commitment: '' },
+        { id: 'q2', q: 2, title: 'A threat model and an attack test suite for that agent', proof: 'Ranked risks on two pages, and attack cases that run with the evals', due: '2027-06-30', status: 'todo', doneOn: null, commitment: '' },
+        { id: 'q3', q: 3, title: 'A small public project of your own with its evals, plus one write-up', proof: 'A public repository and a published article', due: '2027-09-30', status: 'todo', doneOn: null, commitment: '' },
+        { id: 'q4', q: 4, title: 'Review the year and decide what is next', proof: 'One page on what worked, what did not and what is next', due: '2027-12-19', status: 'todo', doneOn: null, commitment: '' }
+      ]
+    };
+  }
+  function normalize(d) {
+    var base = defaults();
+    if (!d || typeof d !== 'object') return base;
+    return {
+      v: 1,
+      weeks: d.weeks && typeof d.weeks === 'object' ? d.weeks : {},
+      plan: Object.assign(base.plan, d.plan || {}, { pauses: Array.isArray((d.plan || {}).pauses) ? d.plan.pauses : [] }),
+      settings: Object.assign(base.settings, d.settings || {}),
+      lastBackup: d.lastBackup || null,
+      outcomes: Array.isArray(d.outcomes) && d.outcomes.length ? d.outcomes : base.outcomes
+    };
+  }
+  var data, sel = thisWeek, canSave = true;
+  try { data = normalize(JSON.parse(localStorage.getItem(KEY))); }
+  catch (e) { data = defaults(); }
+
+  function setStatus(text) { var s = $('status'); s.textContent = text || ''; s.hidden = !text; }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); canSave = true; }
+    catch (e) {
+      canSave = false;
+      setStatus('This browser is not saving your data (private mode or storage is full). Changes will be lost when you close the page.');
+    }
+  }
+
+  function weekIndex(id) { return Math.floor(dayDiff(parse(id), startDate) / 7); }
+  function weekId(i) { return iso(addDays(startDate, i * 7)); }
+  function weeksElapsed() { return Math.max(0, Math.min(WEEKS, weekIndex(thisWeek) + 1)); }
+  function total(w) { return w ? num(w.dutch) + num(w.tech) + num(w.deep) : 0; }
+  function floorOf() { return num(data.settings.floor) || 2; }
+  function activePause() {
+    return data.plan.pauses.filter(function (p) { return p.from <= todayIso && todayIso <= p.to; })[0] || null;
+  }
+  function weekPaused(id) {
+    var from = id, to = iso(addDays(parse(id), 6));
+    return data.plan.pauses.some(function (p) { return p.from <= to && from <= p.to; });
+  }
+
+  // ---------- changes ----------
+  function week(id) {
+    if (!data.weeks[id]) data.weeks[id] = { dutch: 0, tech: 0, deep: 0, shipped: '' };
+    return data.weeks[id];
+  }
+  function bump(type, delta) {
+    var w = week(sel);
+    var v = Math.max(0, num(w[type]) + delta);
+    if (v === num(w[type])) return;
+    w[type] = v;
+    if (delta > 0) {
+      var when = sel === thisWeek ? todayIso : iso(addDays(parse(sel), 6));
+      if (when > todayIso) when = todayIso;
+      if (!data.plan.lastSessionAt || when > data.plan.lastSessionAt) data.plan.lastSessionAt = when;
+    }
+    save(); renderAll();
+  }
+  function setOutcome(id, patch) {
+    data.outcomes = data.outcomes.map(function (o) { return o.id === id ? Object.assign({}, o, patch) : o; });
+    save();
+  }
+
+  // ---------- rendering ----------
+  function renderWeek() {
+    var w = data.weeks[sel] || {};
+    var idx = weekIndex(sel);
+    var from = parse(sel), to = addDays(from, 6);
+    var title = idx < 0 ? 'Warm-up week' : (idx >= WEEKS ? 'After the year' : 'Week ' + (idx + 1) + ' of ' + WEEKS);
+    if (sel === thisWeek) title = idx < 0 ? 'This week, warm-up' : 'This week, ' + (idx + 1) + ' of ' + WEEKS;
+    $('weektitle').textContent = title;
+    $('weekdates').textContent = short(from) + ' to ' + short(to) + ' ' + to.getFullYear();
+    var t = total(w), f = floorOf();
+    $('weeknote').textContent = t >= f
+      ? 'Week kept. Anything more is a bonus.'
+      : (f - t) + (f - t === 1 ? ' more session keeps this week.' : ' sessions of any kind keep this week.');
+    TYPES.forEach(function (type) {
+      var v = num(w[type]), target = num(data.settings[type]) || 1;
+      $(type + 'Val').textContent = String(v);
+      $(type + 'T').textContent = String(target);
+      var bar = $(type + 'Bar');
+      bar.style.width = Math.min(100, v / target * 100) + '%';
+      bar.className = v >= target ? 'full' : '';
+      $(type + 'Less').disabled = v <= 0;
+    });
+    var s = $('shipped');
+    if (document.activeElement !== s) s.value = w.shipped || '';
+    var n = $('nextStep');
+    if (document.activeElement !== n) n.value = data.plan.nextStep || '';
+  }
+
+  var cells = [];
+  function buildYear() {
+    var root = $('year');
+    for (var q = 0; q < 4; q++) {
+      root.appendChild(el('div', 'q', 'Q' + (q + 1)));
+      var row = el('div', 'cells');
+      for (var k = 0; k < 13; k++) {
+        (function (i) {
+          var b = el('button', 'cell');
+          b.type = 'button';
+          b.addEventListener('click', function () { sel = weekId(i); renderAll(); });
+          cells[i] = b; row.appendChild(b);
+        })(q * 13 + k);
+      }
+      root.appendChild(row);
+    }
+  }
+  function renderYear() {
+    var cur = weekIndex(thisWeek), f = floorOf();
+    for (var i = 0; i < WEEKS; i++) {
+      var id = weekId(i), t = total(data.weeks[id]);
+      var c = 'cell';
+      if (t >= f) c += ' hit'; else if (t > 0) c += ' part'; else if (weekPaused(id)) c += ' pause'; else if (i < cur) c += ' gap';
+      if (id === thisWeek) c += ' cur';
+      if (id === sel) c += ' sel';
+      cells[i].className = c;
+      cells[i].setAttribute('aria-label', 'Week ' + (i + 1) + ', from ' + short(parse(id)) + ', ' + t + ' sessions');
+    }
+  }
+
+  function renderTop() {
+    var cur = weekIndex(thisWeek), f = floorOf(), elapsed = weeksElapsed();
+    var kept = 0, counted = 0, sessions = 0;
+    for (var i = 0; i < WEEKS; i++) {
+      var id = weekId(i), t = total(data.weeks[id]);
+      sessions += t;
+      if (t >= f) kept++;
+      if (i < elapsed && (t > 0 || !weekPaused(id))) counted++;
+    }
+    $('sKept').textContent = counted ? kept + ' / ' + counted : String(kept);
+    $('sSessions').textContent = String(sessions);
+    $('sOut').textContent = data.outcomes.filter(function (o) { return o.status === 'done'; }).length + ' / ' + data.outcomes.length;
+
+    $('yearline').textContent = cur < 0
+      ? '2027 roadmap, ' + dayDiff(startDate, today) + ' days until week 1'
+      : '2027 roadmap, ' + Math.max(0, WEEKS - elapsed) + ' weeks left';
+
+    var pause = activePause();
+    var tw = total(data.weeks[thisWeek]);
+    var v = $('verdict');
+    if (pause) { v.className = 'pill idle'; v.textContent = 'Paused'; }
+    else if (tw >= f) { v.className = 'pill good'; v.textContent = 'Week kept'; }
+    else if (cur < 0 && tw === 0) { v.className = 'pill idle'; v.textContent = 'Starts 4 Jan'; }
+    else { v.className = 'pill idle'; v.textContent = (f - tw) + ' to keep the week'; }
+
+    $('paused').hidden = !pause;
+    $('pauseCard').hidden = !!pause;
+    if (pause) $('pausedTitle').textContent = 'Paused until ' + short(parse(pause.to));
+
+    // Welcome back: a long gap, or a pause that just ended with nothing logged since.
+    var last = data.plan.lastSessionAt;
+    var gap = last ? dayDiff(today, parse(last)) : null;
+    var ended = data.plan.pauses.filter(function (p) { return p.to < todayIso && dayDiff(today, parse(p.to)) <= 14 && (!last || last <= p.to); })[0];
+    var show = !pause && ((gap != null && gap >= 10) || !!ended || (!last && elapsed >= 2));
+    $('welcome').hidden = !show;
+    if (show) {
+      $('welcomeTitle').textContent = last || ended ? 'Welcome back' : 'Start small';
+      $('welcomeText').textContent = (gap != null && gap >= 10 ? 'Your last session was ' + gap + ' days ago. ' : '') +
+        'There is nothing to catch up on. Do this one step for 15 minutes:';
+      $('welcomeStep').textContent = data.plan.nextStep || 'Write one small step below, then do it.';
+    }
+
+    var lb = data.lastBackup ? dayDiff(today, parse(data.lastBackup)) : null;
+    $('backupNote').textContent = 'Everything is stored on this device only. ' +
+      (lb == null ? 'No backup saved yet.' : lb === 0 ? 'Backup saved today.' : 'Last backup ' + lb + ' days ago.');
+  }
+
+  var LABEL = { todo: 'Not started', doing: 'In progress', done: 'Done' };
+  var NEXT = { todo: 'doing', doing: 'done', done: 'todo' };
+  function renderOutcomes() {
+    var root = $('outcomes');
+    root.textContent = '';
+    data.outcomes.forEach(function (o) {
+      var s = LABEL[o.status] ? o.status : 'todo';
+      var box = el('div', 'outcome');
+      var head = el('div', 'ohead');
+      head.appendChild(el('span', 'name', 'Quarter ' + o.q));
+      var btn = el('button', 'st ' + s, LABEL[s]);
+      btn.type = 'button';
+      btn.setAttribute('aria-label', 'Quarter ' + o.q + ' outcome: ' + LABEL[s] + '. Tap to change to ' + LABEL[NEXT[s]]);
+      btn.addEventListener('click', function () {
+        setOutcome(o.id, { status: NEXT[s], doneOn: NEXT[s] === 'done' ? todayIso : null });
+        renderAll(); renderOutcomes();
+      });
+      head.appendChild(btn);
+      box.appendChild(head);
+
+      var lt = el('label', 'field', 'Outcome (cut the scope here if life gets in the way)');
+      lt.htmlFor = 'title-' + o.id;
+      var ti = el('textarea'); ti.id = 'title-' + o.id; ti.maxLength = 300; ti.value = o.title || '';
+      ti.addEventListener('change', function () { setOutcome(o.id, { title: ti.value.trim() }); });
+      lt.appendChild(ti); box.appendChild(lt);
+
+      if (o.proof) box.appendChild(el('div', 'proof', 'Done means: ' + o.proof));
+
+      var two = el('div', 'two');
+      var ld = el('label', 'field', 'Due'); ld.htmlFor = 'due-' + o.id;
+      var di = el('input'); di.type = 'date'; di.id = 'due-' + o.id; di.value = o.due || '';
+      var late = el('div', 'late');
+      function showLate() {
+        var isLate = s !== 'done' && di.value && di.value < todayIso;
+        late.hidden = !isLate;
+        late.textContent = isLate ? 'The date has passed. Move it or cut the scope, then carry on.' : '';
+      }
+      di.addEventListener('change', function () { setOutcome(o.id, { due: di.value }); showLate(); });
+      ld.appendChild(di); two.appendChild(ld);
+      var lc = el('label', 'field', 'Who will see this, and when'); lc.htmlFor = 'commit-' + o.id;
+      var ci = el('input'); ci.type = 'text'; ci.id = 'commit-' + o.id; ci.maxLength = 200; ci.autocomplete = 'off';
+      ci.placeholder = 'A demo date, a talk, or a person'; ci.value = o.commitment || '';
+      ci.addEventListener('change', function () { setOutcome(o.id, { commitment: ci.value.trim() }); });
+      lc.appendChild(ci); two.appendChild(lc);
+      box.appendChild(two);
+      box.appendChild(late); showLate();
+      root.appendChild(box);
+    });
+  }
+
+  function renderAll() { renderWeek(); renderYear(); renderTop(); }
+
+  // ---------- backup and summary ----------
+  function summary() {
+    var lines = ['2027 roadmap progress, ' + todayIso, 'Next step: ' + (data.plan.nextStep || 'none'),
+      'Last session: ' + (data.plan.lastSessionAt || 'never'), '', 'Outcomes:'];
+    data.outcomes.forEach(function (o) {
+      lines.push('- Q' + o.q + ' [' + (LABEL[o.status] || o.status) + '] ' + o.title + ' (due ' + o.due + (o.commitment ? ', shown to: ' + o.commitment : '') + ')');
+    });
+    lines.push('', 'Weeks (Dutch / technical / weekend block):');
+    Object.keys(data.weeks).sort().forEach(function (id) {
+      var w = data.weeks[id];
+      if (total(w) || w.shipped) lines.push('- ' + id + ': ' + num(w.dutch) + ' / ' + num(w.tech) + ' / ' + num(w.deep) + (w.shipped ? ', ' + w.shipped : ''));
+    });
+    if (data.plan.pauses.length) {
+      lines.push('', 'Pauses:');
+      data.plan.pauses.forEach(function (p) { lines.push('- ' + p.from + ' to ' + p.to); });
+    }
+    return lines.join('\n');
+  }
+
+  // ---------- wiring ----------
+  buildYear();
+  $('prev').addEventListener('click', function () { sel = iso(addDays(parse(sel), -7)); renderAll(); });
+  $('next').addEventListener('click', function () { sel = iso(addDays(parse(sel), 7)); renderAll(); });
+  TYPES.forEach(function (type) {
+    $(type + 'Add').addEventListener('click', function () { bump(type, 1); });
+    $(type + 'Less').addEventListener('click', function () { bump(type, -1); });
+  });
+  $('shipped').addEventListener('change', function (e) { week(sel).shipped = e.target.value.trim(); save(); });
+  $('nextStep').addEventListener('change', function (e) { data.plan.nextStep = e.target.value.trim(); save(); renderTop(); });
+  $('welcomeGo').addEventListener('click', function () {
+    sel = thisWeek; renderAll();
+    $('techAdd').scrollIntoView({ block: 'center' });
+    $('techAdd').focus();
+  });
+  $('pauseBtn').addEventListener('click', function () {
+    var until = $('pauseUntil').value;
+    if (!until || until < todayIso) { setStatus('Choose a return date that is today or later.'); return; }
+    setStatus('');
+    data.plan.pauses.push({ from: todayIso, to: until });
+    save(); renderAll();
+  });
+  $('resume').addEventListener('click', function () {
+    var yesterday = iso(addDays(today, -1));
+    data.plan.pauses = data.plan.pauses.map(function (p) {
+      return p.from <= todayIso && todayIso <= p.to ? { from: p.from, to: yesterday } : p;
+    }).filter(function (p) { return p.to >= p.from; });
+    save(); renderAll();
+  });
+  $('backup').addEventListener('click', function () {
+    data.lastBackup = todayIso; save();
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'roadmap-backup-' + todayIso + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    renderTop();
+  });
+  $('copySum').addEventListener('click', function () {
+    var btn = $('copySum');
+    function done(ok) { btn.textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(function () { btn.textContent = 'Copy progress summary'; }, 1500); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(summary()).then(function () { done(true); }, function () { done(false); });
+    else done(false);
+  });
+  $('restore').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var parsed = JSON.parse(String(reader.result));
+        if (!parsed || typeof parsed !== 'object' || !parsed.plan || !parsed.outcomes) throw new Error('shape');
+        data = normalize(parsed);
+        save(); renderAll(); renderOutcomes();
+        setStatus('Backup restored.');
+      } catch (err) {
+        setStatus('That file is not a roadmap backup. Nothing was changed.');
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  renderAll(); renderOutcomes();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>

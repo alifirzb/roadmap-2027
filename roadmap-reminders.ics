@@ -1,0 +1,33 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Personal//2027 roadmap reminders//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:roadmap-weekly-review-2027@personal
+DTSTAMP:20261225T190000Z
+DTSTART:20270103T190000
+DTEND:20270103T191000
+RRULE:FREQ=WEEKLY;BYDAY=SU;UNTIL=20271226T225900Z
+SUMMARY:Roadmap review (10 min)
+DESCRIPTION:1. Did I do at least two sessions this week?\n2. What moved?\n3. Write the next smallest step.\n\nIf you were away: nothing to catch up on. Do the next step for 15 minutes.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Roadmap review (10 min)
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:roadmap-monthly-checkin-2027@personal
+DTSTAMP:20261225T190000Z
+DTSTART:20270206T100000
+DTEND:20270206T103000
+RRULE:FREQ=MONTHLY;BYDAY=1SA;UNTIL=20271204T225900Z
+SUMMARY:Roadmap monthly check-in (30 min)
+DESCRIPTION:Look at the last four weeks. Is this quarter's outcome still the right one? Cut scope or move the date rather than letting the plan go stale.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Roadmap monthly check-in
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR
