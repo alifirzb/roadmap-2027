@@ -5,8 +5,8 @@ CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:roadmap-weekly-review-2027@personal
 DTSTAMP:20261225T190000Z
-DTSTART:20270103T190000
-DTEND:20270103T191000
+DTSTART:20261227T190000
+DTEND:20261227T191000
 RRULE:FREQ=WEEKLY;BYDAY=SU;UNTIL=20271226T225900Z
 SUMMARY:Roadmap review (10 min)
 DESCRIPTION:1. Did I do at least two sessions this week?\n2. What moved?\n3. Write the next smallest step.\n\nIf you were away: nothing to catch up on. Do the next step for 15 minutes.

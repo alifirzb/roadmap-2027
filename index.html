@@ -135,7 +135,7 @@ a { color: var(--accent); font-weight: 600; }
       <h1>Production AI agent engineer</h1>
       <div class="sub" id="yearline">2027 roadmap</div>
     </div>
-    <span class="pill idle" id="verdict">Starts 4 Jan</span>
+    <span class="pill idle" id="verdict">This week</span>
   </header>
 
   <p class="note" id="status" role="status" hidden></p>
@@ -253,7 +253,7 @@ a { color: var(--accent); font-weight: 600; }
 (function () {
   'use strict';
   var KEY = 'roadmap2027.v1';
-  var START = '2027-01-04';   // Monday of week 1
+  var START = '2026-12-21';   // Monday of week 1
   var WEEKS = 52;
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var TYPES = ['dutch', 'tech', 'deep'];
@@ -434,7 +434,7 @@ a { color: var(--accent); font-weight: 600; }
     var v = $('verdict');
     if (pause) { v.className = 'pill idle'; v.textContent = 'Paused'; }
     else if (tw >= f) { v.className = 'pill good'; v.textContent = 'Week kept'; }
-    else if (cur < 0 && tw === 0) { v.className = 'pill idle'; v.textContent = 'Starts 4 Jan'; }
+    else if (cur < 0 && tw === 0) { v.className = 'pill idle'; v.textContent = 'Starts ' + short(startDate); }
     else { v.className = 'pill idle'; v.textContent = (f - tw) + ' to keep the week'; }
 
     $('paused').hidden = !pause;
